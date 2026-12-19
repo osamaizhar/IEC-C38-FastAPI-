@@ -1,14 +1,16 @@
 import services, schemas  # business logic (DB operations) and request/response schemas
 from sqlalchemy.orm import Session  # type hint for the DB session
-from main import app  # noqa: F401  # registers the FastAPI app so uvicorn can find it
-from fastapi import Depends, HTTPException  # app class, dependency injection and HTTP errors
+from db import get_db  # gives each request its own DB session
+from fastapi import APIRouter, Depends, HTTPException  # route group, dependency injection and HTTP errors
+
+router = APIRouter(prefix="/books", tags=["books"])  # main.py plugs this group into the app
 
 '''
 
 Defines the HTTP endpoints (CRUD for books). Each endpoint validates the request,
 calls the matching function in services.py, and returns the result or a 404 error.
 '''
-@app.get("/books/", response_model=list[schemas.Book])  # GET /books returns a list of books
+@router.get("/", response_model=list[schemas.Book])  # GET /books returns a list of books
 async def get_all_books(db: Session = Depends(get_db)):
     """List all books.
     Input: db (Session) - injected automatically by FastAPI.
@@ -17,7 +19,7 @@ async def get_all_books(db: Session = Depends(get_db)):
     """
     return services.get_books(db)  # fetch every book from the database
 
-@app.get("/books/{id}", response_model=schemas.Book)  # GET /books/<id> returns one book
+@router.get("/{id}", response_model=schemas.Book)  # GET /books/<id> returns one book
 async def get_book_by_id(id: int, db: Session = Depends(get_db)):
     """Get a single book by id.
 
@@ -31,7 +33,7 @@ async def get_book_by_id(id: int, db: Session = Depends(get_db)):
     raise HTTPException(status_code=404, detail="Invalid Book ID Provided or Book ID does not exist")  # tell the client the id doesn't exist
 
 
-@app.post("/books/", response_model=schemas.Book)  # POST /books/ creates a book
+@router.post("/", response_model=schemas.Book)  # POST /books/ creates a book
 async def create_new_book(book: schemas.BookCreate, db: Session = Depends(get_db)):
     """Create a new book.
 
@@ -42,7 +44,7 @@ async def create_new_book(book: schemas.BookCreate, db: Session = Depends(get_db
     return services.create_book(db, book)  # save the book and return it with its new id
 
 
-@app.put("/books/{id}", response_model=schemas.Book)  # PUT /books/<id> updates a book
+@router.put("/{id}", response_model=schemas.Book)  # PUT /books/<id> updates a book
 async def update_book(book: schemas.BookCreate, id: int, db: Session = Depends(get_db)):
     """Update an existing book.
 
@@ -57,7 +59,7 @@ async def update_book(book: schemas.BookCreate, id: int, db: Session = Depends(g
     return db_update
 
 
-@app.delete("/books/{id}", response_model=schemas.Book)  # DELETE /books/<id> removes a book
+@router.delete("/{id}", response_model=schemas.Book)  # DELETE /books/<id> removes a book
 async def delete_book(id: int, db: Session = Depends(get_db)):
     """Delete a book by id.
 

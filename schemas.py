@@ -3,7 +3,7 @@
 Schemas validate the data coming into the API and control the data going out.
 They are separate from the ORM models in models.py, which describe DB tables.
 """
-from pydantic import BaseModel  # gives us automatic type validation and JSON serialization
+from pydantic import BaseModel, ConfigDict  # gives us automatic type validation and JSON serialization
 
 # Payload Structure defined
 class BookBase(BaseModel):
@@ -41,6 +41,4 @@ class Book(BookBase):
 
     id: int  # database-generated unique ID
 
-    class config:  # Pydantic settings for this schema
-        orm_mode = True  # allows reading data from ORM objects (attributes), not only dicts
-        from_attribute = True  # same purpose as orm_mode (its Pydantic v2 equivalent)
+    model_config = ConfigDict(from_attributes=True)  # allows reading data from ORM objects (attributes), not only dicts

@@ -2,6 +2,6 @@ fastapi
 uvicorn
 SQLAlchemy
 pydantic
-psycopg2-binary
+psycopg2-binary # pysopg for default db url connection
 python-dotenv
 dotenv
